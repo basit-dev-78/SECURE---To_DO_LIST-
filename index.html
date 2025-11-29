@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Todo List</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Auth Container (shown when not logged in) -->
+    <div class="auth-container" id="authContainer">
+        <h2>✨ Secure Todo List</h2>
+        
+        <div class="auth-tabs">
+            <div class="auth-tab active" onclick="switchAuthTab('login')">Login</div>
+            <div class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</div>
+        </div>
+        
+        <div class="auth-form active" id="loginForm">
+            <input type="text" id="loginUsername" class="auth-input" placeholder="Username" />
+            <input type="password" id="loginPassword" class="auth-input" placeholder="Password" />
+            <button class="auth-btn" onclick="login()">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+        </div>
+        
+        <div class="auth-form" id="signupForm">
+            <input type="text" id="signupUsername" class="auth-input" placeholder="Choose a username" />
+            <input type="password" id="signupPassword" class="auth-input" placeholder="Choose a password" />
+            <input type="password" id="confirmPassword" class="auth-input" placeholder="Confirm password" />
+            <button class="auth-btn" onclick="signup()">
+                <i class="fas fa-user-plus"></i> Sign Up
+            </button>
+        </div>
+    </div>
+
+    <!-- Main App Container (shown when logged in) -->
+    <div class="container" id="mainContainer" style="display: none;">
+        <div class="user-info">
+            <div class="user-details">
+                <div>Welcome, <span id="currentUsername">User</span>!</div>
+                <div class="user-id">User ID: <span id="currentUserId">-</span></div>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+        
+        <div class="theme-toggle">
+            <button onclick="toggleTheme()">
+                <i class="fas fa-moon"></i> Toggle Theme
+            </button>
+        </div>
+        <h2>✨ Modern Todo List</h2>
+
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('tasks')">Tasks</div>
+            <div class="tab" onclick="switchTab('advanced')">Advanced</div>
+            <div class="tab" onclick="switchTab('saved')">Saved Data</div>
+        </div>
+
+        <div class="tab-content active" id="tasks-tab">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalTasks">0</div>
+                    <div class="stat-label">Total Tasks</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="pendingTasks">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="completedTasks">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="totalPrice">RS: 0</div>
+                    <div class="stat-label">Total Value</div>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <input id="taskInput" type="text" placeholder="Add a new task..." />
+                <input id="priceInput" type="number" class="price-input" placeholder="Price (PKR)" min="0" step="1" />
+                <button onclick="addTask()" id="addBtn">
+                    <i class="fas fa-plus"></i> Add
+                </button>
+                <button onclick="saveEditedTask()" id="saveBtn" style="display: none;">
+                    <i class="fas fa-save"></i> Save
+                </button>
+            </div>
+
+            <h3 class="section-heading">
+                <i class="fas fa-tasks"></i> Tasks
+            </h3>
+            <div id="taskList"></div>
+
+            <h3 class="section-heading">
+                <i class="fas fa-check-circle"></i> Completed
+            </h3>
+            <div id="completedList"></div>
+            <div id="completedTotal" class="total-completed" style="display: none;">
+                Total: ₨<span id="completedTotalValue">0</span>
+            </div>
+
+            <!-- Clear All Button -->
+            <button class="clear-all-btn" onclick="clearAllTasks()" id="clearAllBtn">
+                <i class="fas fa-trash-alt"></i> Clear All Tasks
+            </button>
+        </div>
+
+        <div class="tab-content" id="advanced-tab">
+            <h3 class="section-heading">
+                <i class="fas fa-money-bill-wave"></i> Payment Tracking
+            </h3>
+
+            <div class="payment-input">
+                <input id="paymentAmount" type="number" placeholder="Payment Amount (PKR)" min="0" step="1" />
+                <button onclick="addPayment()" id="addPaymentBtn">
+                    <i class="fas fa-plus"></i> Add Payment
+                </button>
+            </div>
+
+            <div id="paymentList"></div>
+
+            <div class="balance-section">
+                <div>Current Balance</div>
+                <div class="balance-amount" id="balanceAmount">₨0</div>
+                <div id="balanceStatus">No payments recorded</div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="saved-tab">
+            <h3 class="section-heading">
+                <i class="fas fa-save"></i> Save & Load Data
+            </h3>
+
+            <div class="save-load-section">
+                <button class="save-btn" onclick="showSaveModal()">
+                    <i class="fas fa-save"></i> Save Current Data
+                </button>
+                <button class="load-btn" onclick="renderSavedDataList()">
+                    <i class="fas fa-folder-open"></i> Load Previous Data
+                </button>
+            </div>
+
+            <div class="saved-data-list" id="savedDataList">
+                <!-- Saved data items will be rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Save Data Modal -->
+    <div class="modal" id="saveModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Save Current Data</h3>
+                <button class="modal-close" onclick="closeSaveModal()">&times;</button>
+            </div>
+            <input type="text" id="saveName" class="modal-input" placeholder="Enter a name for this save..." />
+            <div class="modal-actions">
+                <button class="save-btn" onclick="saveData()">
+                    <i class="fas fa-save"></i> Save
+                </button>
+                <button class="clear-all-btn" onclick="closeSaveModal()">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
